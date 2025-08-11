@@ -13,6 +13,10 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { catalogoIniciativas, type Iniciativa } from '@/data/catalogoIniciativas'
+import * as XLSX from 'xlsx'
+import jsPDF from 'jspdf'
+import autoTable from 'jspdf-autotable'
+
 
 // Estado para filtros, búsqueda y paginación
 const searchTerm = ref<string>('')
@@ -104,13 +108,156 @@ const prevPage = (): void => {
 const handleFilterChange = (): void => {
   currentPage.value = 1
 }
+
+// Redirigir al portal de mesa de ayuda
+const redirectToPortal = (): void => {
+  window.open('https://portal-mesa-ayuda.uniacc.crm-mantis.cl/', '_blank')
+}
+
+// Exportar a Excel
+const exportToExcel = (): void => {
+  try {
+    // Preparar datos para exportar
+    const dataToExport = selectedCategory.value 
+      ? filteredIniciativas.value 
+      : catalogoIniciativas
+
+    // Crear array de datos para Excel
+    const excelData = dataToExport.map(iniciativa => ({
+      'Categoría': iniciativa.categoria,
+      'Descripción Categoría': iniciativa.descripcionCategoria,
+      'Sub Categoría': iniciativa.subcategoria,
+      'Descripción de SubCategoría': iniciativa.descripcionSubcategoria
+    }))
+
+    // Crear workbook y worksheet
+    const wb = XLSX.utils.book_new()
+    const ws = XLSX.utils.json_to_sheet(excelData)
+
+    // Ajustar ancho de columnas
+    const colWidths = [
+      { wch: 20 }, // Categoría
+      { wch: 50 }, // Descripción Categoría
+      { wch: 35 }, // Sub Categoría
+      { wch: 60 }  // Descripción de SubCategoría
+    ]
+    ws['!cols'] = colWidths
+
+    // Agregar worksheet al workbook
+    XLSX.utils.book_append_sheet(wb, ws, 'Catálogo Iniciativas')
+
+    // Generar nombre del archivo
+    const fileName = selectedCategory.value 
+      ? `Catalogo_${selectedCategory.value.replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.xlsx`
+      : `Catalogo_Completo_${new Date().toISOString().split('T')[0]}.xlsx`
+
+    // Descargar archivo
+    XLSX.writeFile(wb, fileName)
+  } catch (error) {
+    console.error('Error al exportar Excel:', error)
+    alert('Error al generar el archivo Excel. Por favor, inténtalo de nuevo.')
+  }
+}
+
+// Exportar a PDF
+const exportToPDF = (): void => {
+  try {
+    // Preparar datos para exportar
+    const dataToExport = selectedCategory.value 
+      ? filteredIniciativas.value 
+      : catalogoIniciativas
+
+    // Crear nuevo documento PDF
+    const doc = new jsPDF('landscape', 'mm', 'a4')
+    
+    // Obtener dimensiones de la página
+    const pageWidth = doc.internal.pageSize.getWidth()
+    const pageHeight = doc.internal.pageSize.getHeight()
+    const margin = 15
+    
+    // Agregar logo de la universidad (esquina superior izquierda)
+    try {
+      // Intentar cargar el logo desde el DOM si existe
+      const logoElement = document.querySelector('img[src*="uniacc_logo"]') as HTMLImageElement
+      if (logoElement && logoElement.src) {
+        doc.addImage(logoElement.src, 'PNG', margin, margin, 40, 25)
+      }
+    } catch (logoError) {
+      console.warn('No se pudo cargar el logo:', logoError)
+    }
+    
+    // Título del documento (centrado)
+    const title = selectedCategory.value 
+      ? `Catálogo de Iniciativas - ${selectedCategory.value}`
+      : 'Catálogo Completo de Iniciativas - Mesa de Ayuda UNIACC'
+    
+    doc.setFontSize(20)
+    doc.setFont('helvetica', 'bold')
+    const titleWidth = doc.getTextWidth(title)
+    const titleX = (pageWidth - titleWidth) / 2
+    doc.text(title, titleX, 30)
+
+    // Información adicional (derecha)
+    doc.setFontSize(10)
+    doc.setFont('helvetica', 'normal')
+    doc.text(`Generado el: ${new Date().toLocaleDateString('es-ES')}`, pageWidth - margin - 50, 25)
+    doc.text(`Total de iniciativas: ${dataToExport.length}`, pageWidth - margin - 50, 32)
+
+    // Preparar datos para la tabla
+    const tableData = dataToExport.map(iniciativa => [
+      iniciativa.categoria,
+      iniciativa.descripcionCategoria,
+      iniciativa.subcategoria,
+      iniciativa.descripcionSubcategoria
+    ])
+
+    // Agregar tabla al PDF usando todo el ancho disponible
+    autoTable(doc, {
+      head: [['Categoría', 'Descripción Categoría', 'Sub Categoría', 'Descripción de SubCategoría']],
+      body: tableData,
+      startY: 45,
+      margin: { left: margin, right: margin },
+      styles: {
+        fontSize: 8,
+        cellPadding: 3
+      },
+      columnStyles: {
+        0: { cellWidth: 'auto' }, // Categoría - ancho automático
+        1: { cellWidth: 'auto' }, // Descripción Categoría - ancho automático
+        2: { cellWidth: 'auto' }, // Sub Categoría - ancho automático
+        3: { cellWidth: 'auto' }  // Descripción de SubCategoría - ancho automático
+      },
+      headStyles: {
+        fillColor: [66, 139, 202],
+        textColor: 255,
+        fontStyle: 'bold'
+      },
+      alternateRowStyles: {
+        fillColor: [245, 245, 245]
+      },
+      tableWidth: pageWidth - (margin * 2)
+    })
+
+    // Generar nombre del archivo
+    const fileName = selectedCategory.value 
+      ? `Catalogo_${selectedCategory.value.replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.pdf`
+      : `Catalogo_Completo_${new Date().toISOString().split('T')[0]}.pdf`
+
+    // Descargar archivo
+    doc.save(fileName)
+  } catch (error) {
+    console.error('Error al exportar PDF:', error)
+    alert('Error al generar el PDF. Por favor, inténtalo de nuevo.')
+  }
+}
 </script>
 
 <template>
-  <Card class="w-full max-w-7xl mx-auto">
-    <CardHeader>
-      <CardTitle class="text-2xl text-center">Catálogo de Iniciativas - Mesa de Ayuda UNIACC</CardTitle>
-    </CardHeader>
+     <Card class="w-full max-w-7xl mx-auto shadow-xl border-0 bg-gradient-to-br from-background to-muted/20">
+     <CardHeader class="text-center pb-8">
+       <CardTitle class="text-3xl font-bold text-foreground mb-3">Catálogo de Iniciativas</CardTitle>
+       <p class="text-muted-foreground text-lg">Mesa de Ayuda UNIACC - Explora todos los servicios disponibles</p>
+     </CardHeader>
     
     <CardContent>
              <!-- Selección de categoría (obligatoria) -->
@@ -264,19 +411,66 @@ const handleFilterChange = (): void => {
         <p class="text-sm">Intenta con otros términos de búsqueda o contacta a soporte.</p>
       </div>
 
-      <!-- Mensaje inicial cuando no hay categoría seleccionada -->
-      <div
-        v-if="!selectedCategory"
-        class="text-center py-16 text-muted-foreground"
-      >
-        <div class="max-w-md mx-auto">
-          <div class="text-6xl mb-4">📋</div>
-          <h3 class="text-xl font-medium mb-2">Catálogo de Iniciativas</h3>
-          <p class="text-sm">Selecciona una categoría arriba para comenzar a explorar los servicios disponibles.</p>
+             <!-- Mensaje inicial cuando no hay categoría seleccionada -->
+       <div
+         v-if="!selectedCategory"
+         class="text-center py-16 text-muted-foreground"
+       >
+         <div class="max-w-md mx-auto">
+           <div class="text-6xl mb-4">📋</div>
+           <h3 class="text-xl font-medium mb-2">Catálogo de Iniciativas</h3>
+           <p class="text-sm">Selecciona una categoría arriba para comenzar a explorar los servicios disponibles.</p>
+         </div>
+       </div>
+
+               <!-- Botón de acceso al portal -->
+        <div class="text-center pt-8 border-t border-border/50">
+          <div class="max-w-md mx-auto">
+            <h4 class="text-lg font-medium text-foreground mb-3">¿Listo para crear una solicitud?</h4>
+            <p class="text-sm text-muted-foreground mb-6">Accede al portal de la Mesa de Ayuda para generar tu solicitud</p>
+            <Button 
+              @click="redirectToPortal" 
+              size="lg" 
+              class="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-8 py-3 text-base"
+            >
+              <span class="mr-2">🚀</span>
+              Acceder al Portal de Mesa de Ayuda
+            </Button>
+          </div>
         </div>
-      </div>
-    </CardContent>
-  </Card>
+
+        <!-- Botones de exportación -->
+        <div class="text-center pt-6">
+          <div class="max-w-lg mx-auto">
+            <h4 class="text-lg font-medium text-foreground mb-3">Exportar Catálogo</h4>
+            <p class="text-sm text-muted-foreground mb-4">Descarga el catálogo en el formato que prefieras</p>
+            <div class="flex flex-col sm:flex-row gap-3 justify-center">
+              <Button 
+                @click="exportToExcel" 
+                variant="outline" 
+                size="lg"
+                class="border-green-500 text-green-600 hover:bg-green-50 hover:border-green-600"
+              >
+                <span class="mr-2">📊</span>
+                Exportar a Excel
+              </Button>
+              <Button 
+                @click="exportToPDF" 
+                variant="outline" 
+                size="lg"
+                class="border-red-500 text-red-600 hover:bg-red-50 hover:border-red-600"
+              >
+                <span class="mr-2">📄</span>
+                Exportar a PDF
+              </Button>
+            </div>
+            <p class="text-xs text-muted-foreground mt-3">
+              {{ selectedCategory ? `Se exportará solo la categoría: ${selectedCategory}` : 'Se exportará el catálogo completo' }}
+            </p>
+          </div>
+        </div>
+     </CardContent>
+   </Card>
 </template>
 
 <style scoped>

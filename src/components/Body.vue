@@ -5,8 +5,11 @@ import {Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } 
 <template>
 
   <!-- Card centrado y con un ancho máximo -->
-  <Card class="w-full max-w-3xl mx-auto">
-    <CardHeader class="text-center font-bold">MIRA COMO PUEDES GENERAR UNA SOLICITUD</CardHeader>
+  <Card class="w-full max-w-4xl mx-auto shadow-xl border-0 bg-gradient-to-br from-background to-muted/30">
+    <CardHeader class="text-center pb-6">
+      <CardTitle class="text-2xl font-bold text-foreground mb-2">MIRA COMO PUEDES GENERAR UNA SOLICITUD</CardTitle>
+      <CardDescription class="text-muted-foreground">Video tutorial paso a paso para crear solicitudes en la Mesa de Ayuda</CardDescription>
+    </CardHeader>
 
     <!-- Quita padding para que el video use todo el ancho -->
     <CardContent class="p-0">
