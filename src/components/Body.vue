@@ -6,7 +6,7 @@ import {Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } 
 
   <!-- Card centrado y con un ancho máximo -->
   <Card class="w-full max-w-3xl mx-auto">
-    <CardHeader>VIDEO DESCRIPCION</CardHeader>
+    <CardHeader class="text-center font-bold">MIRA COMO PUEDES GENERAR UNA SOLICITUD</CardHeader>
 
     <!-- Quita padding para que el video use todo el ancho -->
     <CardContent class="p-0">

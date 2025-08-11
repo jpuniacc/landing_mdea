@@ -6,10 +6,10 @@ import logoURL from '@/uniacc_logo.png'
 
 <template>
 
-  <header class="border-b bg-background">
-    <div class="mx-auto max-w-5x1 h14 px-4 flex items-center gap-3">
-    <img :src="logoURL" alt="logo" class="h-6 w-auto" />
-      <span class="font-semibold">Nueva Mesa de Ayuda Uniacc</span>
+  <header class="border-b bg-background shadow-sm">
+    <div class="mx-auto max-w-5xl py-4 px-4 flex items-center gap-4">
+    <img :src="logoURL" alt="logo" class="h-22 w-auto" />
+      <span class="text-xl font-semibold">Nueva Mesa de Ayuda Uniacc</span>
     </div>
   </header>
 
