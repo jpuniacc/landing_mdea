@@ -180,7 +180,7 @@ const exportToPDF = (): void => {
       // Intentar cargar el logo desde el DOM si existe
       const logoElement = document.querySelector('img[src*="uniacc_logo"]') as HTMLImageElement
       if (logoElement && logoElement.src) {
-        doc.addImage(logoElement.src, 'PNG', margin, margin, 40, 25)
+        doc.addImage(logoElement.src, 'PNG', margin, margin, 35, 22)
       }
     } catch (logoError) {
       console.warn('No se pudo cargar el logo:', logoError)
@@ -191,17 +191,40 @@ const exportToPDF = (): void => {
       ? `Catálogo de Iniciativas - ${selectedCategory.value}`
       : 'Catálogo Completo de Iniciativas - Mesa de Ayuda UNIACC'
     
-    doc.setFontSize(20)
+    doc.setFontSize(18)
     doc.setFont('helvetica', 'bold')
     const titleWidth = doc.getTextWidth(title)
     const titleX = (pageWidth - titleWidth) / 2
-    doc.text(title, titleX, 30)
+    doc.text(title, titleX, 28)
 
-    // Información adicional (derecha)
+    // Subtítulo centrado
+    doc.setFontSize(12)
+    doc.setFont('helvetica', 'normal')
+    const subtitle = 'Mesa de Ayuda UNIACC'
+    const subtitleWidth = doc.getTextWidth(subtitle)
+    const subtitleX = (pageWidth - subtitleWidth) / 2
+    doc.text(subtitle, subtitleX, 38)
+
+    // Información adicional (centrada debajo del subtítulo)
     doc.setFontSize(10)
     doc.setFont('helvetica', 'normal')
-    doc.text(`Generado el: ${new Date().toLocaleDateString('es-ES')}`, pageWidth - margin - 50, 25)
-    doc.text(`Total de iniciativas: ${dataToExport.length}`, pageWidth - margin - 50, 32)
+    const fechaText = `Generado el: ${new Date().toISOString().split('T')[0]}`
+    const totalText = `Total de iniciativas: ${dataToExport.length}`
+    
+    // Centrar la fecha
+    const fechaWidth = doc.getTextWidth(fechaText)
+    const fechaX = (pageWidth - fechaWidth) / 2
+    doc.text(fechaText, fechaX, 48)
+    
+    // Centrar el total de iniciativas
+    const totalWidth = doc.getTextWidth(totalText)
+    const totalX = (pageWidth - totalWidth) / 2
+    doc.text(totalText, totalX, 52)
+
+    // Línea separadora
+    doc.setDrawColor(200, 200, 200)
+    doc.setLineWidth(0.5)
+    doc.line(margin, 58, pageWidth - margin, 58)
 
     // Preparar datos para la tabla
     const tableData = dataToExport.map(iniciativa => [
@@ -215,7 +238,7 @@ const exportToPDF = (): void => {
     autoTable(doc, {
       head: [['Categoría', 'Descripción Categoría', 'Sub Categoría', 'Descripción de SubCategoría']],
       body: tableData,
-      startY: 45,
+      startY: 65,
       margin: { left: margin, right: margin },
       styles: {
         fontSize: 8,

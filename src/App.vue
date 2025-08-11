@@ -1,7 +1,6 @@
 <script setup>
 import Header from "@/components/Header.vue";
 import Body from "@/components/Body.vue";
-import Categoria from "@/components/ui/Categoria.vue";
 import CatalogoIniciativas from "@/components/CatalogoIniciativas.vue";
 </script>
 
