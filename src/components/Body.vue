@@ -14,7 +14,7 @@ import {Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } 
       <div class="relative w-full aspect-[16/9] overflow-hidden rounded-b-xl">
         <iframe
           class="absolute inset-0 h-full w-full"
-          src="https://www.youtube-nocookie.com/embed/wLkK9fRKAf0?si=N7sKVkg7sW_qY47b"
+          src="https://www.youtube.com/embed/lXqKkLmsXOU?si=i3mwUjx_vQVte6fL"
           title="YouTube video"
           frameborder="0"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
