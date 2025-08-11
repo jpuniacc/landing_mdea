@@ -57,16 +57,16 @@ const accordionItems = [
 
 <template>
 <Card class="w-full max-w-3xl mx-auto">
-  <CardHeader>
-    <CardTitle class="text-xl"> Categorias</CardTitle>
-  </CardHeader>
+    <CardHeader>
+      <CardTitle class="text-xl">Categorías</CardTitle>
+    </CardHeader>
 
-  <CardContent>
-    <Accordion type="single" class="w-full" collapsible :default-value="defaultValue">
+    <CardContent>
+      <Accordion type="single" class="w-full" collapsible :default-value="defaultValue">
         <AccordionItem v-for="item in accordionItems" :key="item.value" :value="item.value">
           <AccordionTrigger>
             <div class="flex items-center gap-2">
-              <span class="text-muted-foreground">Nombre Categoria:</span>
+              <span class="text-muted-foreground">Nombre Categoría:</span>
               <span class="font-medium">{{ item.title }}</span>
             </div>
           </AccordionTrigger>
@@ -75,21 +75,22 @@ const accordionItems = [
             <p class="mb-4">{{ item.content }}</p>
 
             <!-- Subcategorías (solo si hay) -->
-            <div v-if="item.subcategories && item.subcategories.length > 0" class="mt-4 border-t pt-2">
-              <h4 class="text-sm font-medium mb-2">Subcategorías disponibles:</h4>
+            <div v-if="item.subcategories && item.subcategories.length > 0" class="mt-4 border-t pt-4">
+              <h4 class="text-sm font-medium mb-3">Subcategorías disponibles:</h4>
               <Accordion type="single" collapsible class="w-full">
                 <AccordionItem
                   v-for="sub in item.subcategories"
                   :key="sub.value"
                   :value="sub.value"
+                  class="border border-muted rounded-md mb-2 overflow-hidden"
                 >
-                  <AccordionTrigger class="py-2">
+                  <AccordionTrigger class="px-3 py-2 hover:bg-muted/30">
                     <div class="flex items-center gap-2 text-sm">
                       <span class="text-muted-foreground">Subcategoría:</span>
                       <span class="font-medium">{{ sub.title }}</span>
                     </div>
                   </AccordionTrigger>
-                  <AccordionContent>
+                  <AccordionContent class="px-3 py-2 bg-muted/10">
                     {{ sub.content }}
                   </AccordionContent>
                 </AccordionItem>
@@ -98,11 +99,8 @@ const accordionItems = [
           </AccordionContent>
         </AccordionItem>
       </Accordion>
+    </CardContent>
+  </Card>
 
-
-  </CardContent>
-
-
-</Card>
 
 </template>
