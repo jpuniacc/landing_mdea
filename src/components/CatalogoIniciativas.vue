@@ -278,7 +278,7 @@ const exportToPDF = (): void => {
 <template>
      <Card class="w-full max-w-7xl mx-auto shadow-xl border-0 bg-gradient-to-br from-background to-muted/20">
      <CardHeader class="text-center pb-8">
-       <CardTitle class="text-3xl font-bold text-foreground mb-3">Catálogo de Iniciativas</CardTitle>
+       <CardTitle class="text-3xl font-bold text-foreground mb-3">Catálogo de servicios</CardTitle>
        <p class="text-muted-foreground text-lg">Mesa de Ayuda UNIACC - Explora todos los servicios disponibles</p>
      </CardHeader>
     
@@ -287,7 +287,7 @@ const exportToPDF = (): void => {
        <div class="mb-6">
          <div class="text-center mb-4">
            <h3 class="text-lg font-medium text-muted-foreground">
-             Selecciona una categoría para ver las iniciativas disponibles
+             Selecciona una categoría para ver el catálogo de servicios disponibles
            </h3>
          </div>
          <div class="flex justify-center">
@@ -430,7 +430,7 @@ const exportToPDF = (): void => {
         v-if="selectedCategory && filteredIniciativas.length === 0"
         class="text-center py-8 text-muted-foreground"
       >
-        <p class="text-lg mb-2">No se encontraron iniciativas en "{{ selectedCategory }}"</p>
+        <p class="text-lg mb-2">No se encontraron servicios en "{{ selectedCategory }}"</p>
         <p class="text-sm">Intenta con otros términos de búsqueda o contacta a soporte.</p>
       </div>
 
@@ -441,7 +441,7 @@ const exportToPDF = (): void => {
        >
          <div class="max-w-md mx-auto">
            <div class="text-6xl mb-4">📋</div>
-           <h3 class="text-xl font-medium mb-2">Catálogo de Iniciativas</h3>
+           <h3 class="text-xl font-medium mb-2">Catálogo de Servicios</h3>
            <p class="text-sm">Selecciona una categoría arriba para comenzar a explorar los servicios disponibles.</p>
          </div>
        </div>
