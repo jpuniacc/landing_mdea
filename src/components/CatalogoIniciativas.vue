@@ -111,7 +111,7 @@ const handleFilterChange = (): void => {
 
 // Redirigir al portal de mesa de ayuda
 const redirectToPortal = (): void => {
-  window.open('https://portal-mesa-ayuda.uniacc.crm-mantis.cl/', '_blank')
+  window.open('https://mesadeayuda.uniacc.cl/', '_blank')
 }
 
 // Exportar a Excel
